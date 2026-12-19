@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0C111D">
+<meta name="format-detection" content="telephone=no">
+<title>单词开黑 · 上一版玩法</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* 回新版的入口：放左上角，矮屏幕藏掉副标题时也找得到 */
+  .back-link { position: absolute; left: var(--s4); top: calc(var(--s4) + env(safe-area-inset-top, 0px)); z-index: 2; display: flex; align-items: center; height: 44px; padding: 0 var(--s12);
+    font-size: var(--f14); color: var(--tx-2); text-decoration: none; }
+  .back-link::before { content: ""; width: 6px; height: 6px; margin-right: var(--s8); border-left: 1.5px solid var(--tx-3); border-bottom: 1.5px solid var(--tx-3); transform: rotate(45deg); }
+  .back-link:active { color: var(--tx); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== 首页：选玩法 ========== -->
+  <section id="home" class="screen is-active" aria-label="选玩法">
+    <a class="back-link" href="./">新版快斩</a>
+    <div class="home-art" aria-hidden="true">
+      <div class="home-glow"></div>
+      <svg class="hero-svg hero-big" viewBox="0 0 120 170"><use href="#hero-shape"/></svg>
+      <div class="home-name">
+        <span class="home-name-zh">绯羽</span>
+        <span class="home-name-tag">念出的词就是她的刀</span>
+      </div>
+    </div>
+
+    <header class="home-head">
+      <h1 class="home-title">单词开黑</h1>
+      <span class="home-ver">上一版</span>
+    </header>
+    <p class="home-sub">第一轮试玩留下的两种玩法，词表还是初一的 16 个。</p>
+
+    <div class="mode-list" role="radiogroup" aria-label="出招方式">
+      <button class="mode" role="radio" aria-checked="true" data-mode="parry">
+        <span class="mode-ico ico-parry" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mode-txt">
+          <span class="mode-name">弹反</span>
+          <span class="mode-desc">听它念的词，点中那颗法球弹回去</span>
+        </span>
+      </button>
+      <button class="mode" role="radio" aria-checked="false" data-mode="chain">
+        <span class="mode-ico ico-chain" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mode-txt">
+          <span class="mode-name">连斩</span>
+          <span class="mode-desc">看中文，按顺序划过字块拼出单词</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="home-foot">
+      <button id="btn-start" class="btn btn-primary">开打</button>
+      <p class="home-note" id="home-note">临时词表：初一上 16 个词，每局抽 10 个，约 3 分钟</p>
+    </div>
+  </section>
+
+  <!-- ========== 战斗 ========== -->
+  <section id="battle" class="screen" aria-label="战斗">
+    <div class="shake-wrap" id="shake">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停"><span class="ico-pause"></span></button>
+        <div class="timer" id="timer">3:00</div>
+        <div class="combo" id="combo" aria-live="polite"><b id="combo-n">0</b><span>连击</span></div>
+      </div>
+
+      <div class="enemy-bar">
+        <div class="enemy-bar-top">
+          <span class="enemy-name">噬词魇</span>
+          <span class="enemy-phase" id="enemy-phase"></span>
+          <span class="enemy-hp-num" id="enemy-hp-num"></span>
+        </div>
+        <div class="bar bar-enemy"><div class="bar-ghost" id="enemy-ghost"></div><div class="bar-fill" id="enemy-fill"></div></div>
+        <div class="charge"><div class="charge-fill" id="charge-fill"></div><span class="charge-label">蓄力</span></div>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="barrier" aria-hidden="true"></div>
+        <div class="enemy" id="enemy" aria-hidden="true">
+          <svg viewBox="0 0 160 160" class="enemy-svg">
+            <g class="enemy-shards">
+              <path d="M14 30 L24 22 L22 38 Z"/><path d="M138 20 L150 30 L136 34 Z"/><path d="M146 128 L136 144 L130 130 Z"/>
+            </g>
+            <path class="enemy-body" d="M80 16 L97 40 L126 28 L117 60 L146 74 L119 90 L130 124 L98 112 L84 144 L70 112 L36 128 L46 94 L14 82 L42 66 L30 34 L62 42 Z"/>
+            <path class="enemy-crack" d="M60 60 L72 74 L64 90 M104 56 L92 72 L102 92"/>
+            <circle class="enemy-eye" cx="80" cy="78" r="17"/>
+            <path class="enemy-pupil" d="M80 64 C86 72 86 84 80 92 C74 84 74 72 80 64 Z"/>
+          </svg>
+          <div class="enemy-warn" id="enemy-warn">!</div>
+        </div>
+        <div class="hero" id="hero" aria-hidden="true">
+          <svg class="hero-svg" viewBox="0 0 120 170"><use href="#hero-shape"/></svg>
+        </div>
+        <div class="orbs" id="orbs"></div>
+        <canvas class="fx" id="fx"></canvas>
+        <div class="floaters" id="floaters"></div>
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <div class="panel" id="panel">
+        <div class="hero-row">
+          <span class="hero-tag">绯羽</span>
+          <div class="bar bar-hero"><div class="bar-ghost" id="hero-ghost"></div><div class="bar-fill" id="hero-fill"></div></div>
+          <span class="hero-hp-num" id="hero-hp-num">120</span>
+        </div>
+
+        <!-- 快斩 -->
+        <div class="pane pane-quick">
+          <div class="prompt">
+            <span class="prompt-label">认出它</span>
+            <span class="prompt-zh" id="q-zh">朋友</span>
+          </div>
+          <div class="speed"><div class="speed-fill" id="q-speed"></div></div>
+          <div class="skills" id="q-skills"></div>
+        </div>
+
+        <!-- 弹反 -->
+        <div class="pane pane-parry">
+          <div class="parry-row">
+            <button class="listen" id="p-listen" aria-label="再听一遍"><span class="ico-sound"></span></button>
+            <div class="parry-txt">
+              <span class="prompt-label">听它念的是哪个词</span>
+              <span class="parry-hint" id="p-hint">&nbsp;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 连斩 -->
+        <div class="pane pane-chain">
+          <div class="prompt">
+            <span class="prompt-label">按顺序划过字块</span>
+            <span class="prompt-zh" id="c-zh">朋友</span>
+          </div>
+          <div class="chain-built" id="c-built"></div>
+          <div class="tiles" id="c-tiles"><svg class="tiles-line" id="c-line"><polyline points=""/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vignette" id="vignette"></div>
+    <div class="flash" id="flash"></div>
+    <div class="ready" id="ready"><span id="ready-txt">准备</span></div>
+
+    <div class="sheet-mask" id="pause-sheet" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-label="暂停">
+        <p class="sheet-title">暂停中</p>
+        <button class="btn btn-primary" id="btn-resume">继续打</button>
+        <button class="btn btn-ghost" id="btn-restart">这局重来</button>
+        <button class="btn btn-text" id="btn-quit">换一种玩法</button>
+        <button class="btn btn-text" id="btn-sound">声音：开</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 结算 ========== -->
+  <section id="result" class="screen" aria-label="结算">
+    <div class="res-head">
+      <p class="res-mode" id="res-mode">快斩</p>
+      <h2 class="res-title" id="res-title">胜利</h2>
+      <p class="res-sub" id="res-sub"></p>
+    </div>
+    <div class="res-stats">
+      <div class="stat"><b id="res-time">2:31</b><span>用时</span></div>
+      <div class="stat"><b id="res-combo">14</b><span>最高连击</span></div>
+      <div class="stat"><b id="res-acc">90%</b><span>认对</span></div>
+    </div>
+    <div class="res-words">
+      <p class="res-words-title" id="res-words-title">错的词</p>
+      <ul class="word-list" id="res-list"></ul>
+      <p class="res-words-note" id="res-words-note"></p>
+    </div>
+    <div class="res-foot">
+      <button class="btn btn-primary" id="btn-again">再打一局</button>
+      <button class="btn btn-ghost" id="btn-switch">换一种玩法</button>
+    </div>
+  </section>
+</div>
+
+<!-- 原创主角剪影（占位，之后换正式立绘） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="blade" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF4D6A"/><stop offset="1" stop-color="#FFD1D9"/>
+    </linearGradient>
+    <g id="hero-shape">
+      <path class="h-scarf" d="M58 47 C47 52 34 60 18 62 C30 55 42 50 55 44 Z"/>
+      <path class="h-hair" d="M52 26 C37 24 26 37 20 54 C28 48 35 47 41 45 C35 56 33 64 26 76 C39 66 47 55 53 42 Z"/>
+      <path class="h-body" d="M55 46 L71 46 L77 60 L81 92 L90 129 L71 122 L64 131 L56 122 L38 129 L47 92 L50 60 Z"/>
+      <path class="h-body" d="M54 121 L51 160 L58 160 L62 126 Z M66 124 L72 160 L79 160 L72 121 Z"/>
+      <circle class="h-body" cx="63" cy="33" r="13"/>
+      <path class="h-hair" d="M49 31 C49 15 73 13 78 28 C80 34 77 39 75 41 L73 33 C69 37 62 37 58 34 L56 43 C51 40 49 36 49 31 Z"/>
+      <path class="h-body" d="M70 54 C80 58 86 65 93 69 L90 76 C82 72 76 69 69 66 Z"/>
+      <path class="h-blade" d="M88 78 L117 16 L119 17 L92 80 Z"/>
+      <rect class="h-hilt" x="84" y="74" width="10" height="4" rx="1" transform="rotate(-62 89 76)"/>
+      <path class="h-rim" d="M71 46 L77 60 L81 92 L90 129"/>
+      <circle class="h-eye" cx="70" cy="34" r="1.6"/>
+    </g>
+  </defs>
+</svg>
+
+<script>try { if (localStorage.getItem("mode") !== '"chain"') localStorage.setItem("mode", '"parry"'); } catch (e) {}</script>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0C111D">
+<meta name="format-detection" content="telephone=no">
+<title>单词开黑 · 试玩版</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="run.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== 首页 ========== -->
+  <section id="home" class="screen is-active" aria-label="首页">
+    <div class="home-top">
+      <div class="home-brand"><h1 class="home-title">单词开黑</h1><span class="home-ver">试玩版</span></div>
+      <button class="dex-entry" id="btn-dex" aria-label="图鉴"><span>图鉴</span><b id="dex-n">0</b><small id="dex-total">/185</small></button>
+    </div>
+
+    <div class="home-art" aria-hidden="true">
+      <div class="home-glow"></div>
+      <svg class="hero-svg hero-big" viewBox="0 0 120 170"><use id="home-hero-use" href="#hero-shape"/></svg>
+      <div class="home-name">
+        <span class="home-name-zh" id="home-hero-name">绯羽</span>
+        <span class="home-name-tag" id="home-hero-tag">念出的词就是她的刀</span>
+      </div>
+    </div>
+
+    <div class="hero-tabs" role="radiogroup" aria-label="选英雄">
+      <button class="hero-tab" data-hero="feiyu" role="radio" aria-checked="true"><b>绯羽</b><small></small></button>
+      <button class="hero-tab" data-hero="yeyuan" role="radio" aria-checked="false"><b>夜鸢</b><small></small></button>
+    </div>
+    <p class="hero-style" id="hero-style">认得越快伤害越高 · 大招「落羽」</p>
+
+    <ul class="rules" id="home-rules">
+      <li><span class="rule-ico rule-duel" aria-hidden="true"><i>稳</i><i>险</i></span><span>左边的词稳，右边的伤害高，但选错会挨打</span></li>
+      <li><span class="rule-ico" aria-hidden="true"><i class="coin"></i></span><span>认对攒金币换强化，每局搭配都不一样</span></li>
+      <li><span class="rule-ico" aria-hidden="true"><i class="rule-up"></i></span><span>打完攒经验升级，解锁新英雄和新强化</span></li>
+    </ul>
+
+    <div class="home-prog" id="home-prog" hidden>
+      <div class="prog-top"><b class="prog-lv" id="prog-lv">Lv 1</b><span class="prog-next" id="prog-next"></span></div>
+      <div class="xpbar"><i id="prog-fill"></i></div>
+    </div>
+
+    <div class="layer-row" id="layer-row" hidden>
+      <button class="step-btn" id="layer-down" aria-label="往下一层"><i class="chev chev-l"></i></button>
+      <div class="layer-txt"><b id="layer-n">第 1 层</b><span id="layer-eff"></span></div>
+      <button class="step-btn" id="layer-up" aria-label="往上一层"><i class="chev chev-r"></i></button>
+    </div>
+
+    <div class="home-foot">
+      <button id="btn-start" class="btn btn-primary">开打</button>
+      <p class="home-note" id="home-note">三波：影兵、棘甲、噬词魇，约 3 分钟</p>
+      <a class="classic-link" href="classic.html">上一版的弹反、连斩</a>
+    </div>
+  </section>
+
+  <!-- ========== 图鉴 ========== -->
+  <section id="dex" class="screen" aria-label="图鉴">
+    <div class="dex-head">
+      <button class="icon-btn" id="dex-back" aria-label="返回"><i class="chev chev-l"></i></button>
+      <h2 class="dex-title">图鉴</h2>
+      <span class="dex-count" id="dex-count">0/185</span>
+    </div>
+    <div class="dex-tabs" id="dex-tabs" role="tablist" aria-label="按档看"></div>
+    <ul class="dex-list" id="dex-list"></ul>
+    <div class="dex-foot">
+      <p class="dex-note">第一次认对就收进图鉴，隔天再认对升一星，最多 3 星。点词听发音。</p>
+      <button class="btn btn-text dex-reset" id="dex-reset">清空本机进度</button>
+    </div>
+    <div class="sheet-mask" id="reset-sheet" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-label="清空进度">
+        <p class="sheet-title">清空这台手机上的进度？</p>
+        <p class="sheet-desc">等级、图鉴、层数都回到最开始，清空后找不回来。</p>
+        <button class="btn btn-ghost" id="reset-yes">清空进度</button>
+        <button class="btn btn-text" id="reset-no">先不清</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 战斗 ========== -->
+  <section id="battle" class="screen" aria-label="战斗">
+    <div class="shake-wrap" id="shake">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停"><span class="ico-pause"></span></button>
+        <div class="timer" id="timer">3:00</div>
+        <div class="coins" id="coins" aria-label="金币"><span class="coin"></span><b id="coin-n">0</b><small id="coin-cost">/16</small></div>
+      </div>
+
+      <div class="foe-bar">
+        <div class="foe-bar-top">
+          <span class="wave-tag" id="wave-tag">1/3</span>
+          <span class="foe-name" id="foe-name">影兵</span>
+          <span class="foe-state" id="foe-state"></span>
+          <span class="foe-hp-num" id="foe-hp-num"></span>
+        </div>
+        <div class="bar bar-enemy"><div class="bar-ghost" id="foe-ghost"></div><div class="bar-fill" id="foe-fill"></div></div>
+        <div class="foe-sub">
+          <div class="charge2" id="charge"><i id="charge-fill"></i><span>蓄力</span></div>
+          <div class="cast" id="cast"><i id="cast-fill"></i><span id="cast-name">读条</span></div>
+        </div>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="barrier" aria-hidden="true"></div>
+        <div class="foes" id="foes" aria-hidden="true"></div>
+        <div class="hero" id="hero" aria-hidden="true">
+          <svg class="hero-svg" viewBox="0 0 120 170"><use id="hero-use" href="#hero-shape"/></svg>
+          <div class="guard-ring" id="guard-ring"></div>
+        </div>
+        <canvas class="fx" id="fx"></canvas>
+        <div class="floaters" id="floaters"></div>
+        <div class="run-combo" id="combo"><b id="combo-n">0</b><span id="combo-label">连击</span><i class="awake-meter"><i id="awake-fill"></i></i></div>
+        <div class="fx-tags" id="fx-tags"></div>
+        <div class="finale-hud" id="finale" aria-live="polite"><div class="finale-pips" id="finale-pips"></div><span>连对打断归墟</span></div>
+        <div class="banner" id="banner"><b id="banner-t">第 1 波</b><span id="banner-s">影兵</span><small id="banner-tip"></small></div>
+        <div class="callout" id="callout"></div>
+        <div class="toast" id="toast"></div>
+        <div class="coach" id="coach"></div>
+      </div>
+
+      <div class="panel run-panel" id="panel">
+        <div class="hero-row">
+          <span class="hero-tag" id="hero-name">绯羽</span>
+          <div class="bar bar-hero"><div class="bar-ghost" id="hero-ghost"></div><div class="bar-fill" id="hero-fill"></div></div>
+          <span class="hero-hp-num" id="hero-hp-num">100</span>
+          <span class="lv" id="lv">第 1 档</span>
+          <button class="ult" id="ult" aria-label="大招"><i id="ult-fill"></i><span id="ult-name">落羽</span></button>
+        </div>
+        <div class="duel is-wait" id="duel"></div>
+      </div>
+    </div>
+
+    <div class="vignette" id="vignette"></div>
+    <div class="flash" id="flash"></div>
+    <div class="ready" id="ready"><span id="ready-txt">准备</span></div>
+
+    <div class="pick-mask" id="pick" aria-hidden="true">
+      <div class="pick" role="dialog" aria-label="选一个强化">
+        <p class="pick-title">选一个强化</p>
+        <p class="pick-sub" id="pick-sub">金币攒够了，选完接着打。选的时候时间停着</p>
+        <div class="pick-cards" id="pick-cards"></div>
+      </div>
+    </div>
+
+    <div class="sheet-mask" id="pause-sheet" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-label="暂停">
+        <p class="sheet-title">暂停中</p>
+        <div class="build" id="pause-build"></div>
+        <button class="btn btn-primary" id="btn-resume">继续打</button>
+        <button class="btn btn-ghost" id="btn-restart">这局重来</button>
+        <button class="btn btn-text" id="btn-quit">回到首页</button>
+        <button class="btn btn-text" id="btn-sound">声音：开</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 结算 ========== -->
+  <section id="result" class="screen" aria-label="结算">
+   <div class="res-scroll" id="res-scroll">
+    <div class="res-head">
+      <div class="res-head-txt">
+        <p class="res-mode" id="res-mode">快斩</p>
+        <h2 class="res-title" id="res-title">胜利</h2>
+        <p class="res-sub" id="res-sub"></p>
+      </div>
+      <div class="grade" id="res-grade" aria-label="评级"><b id="grade-l">A</b><small id="grade-tag"></small></div>
+    </div>
+    <p class="grade-hint" id="grade-hint"></p>
+    <div class="res-stats four">
+      <div class="stat"><b id="res-time">2:31</b><span>用时</span></div>
+      <div class="stat"><b id="res-combo">14</b><span>最高连击</span></div>
+      <div class="stat"><b id="res-acc">90%</b><span>认对</span></div>
+      <div class="stat"><b id="res-counter">3</b><span>反斩</span></div>
+    </div>
+    <div class="res-gain">
+      <div class="gain-top">
+        <span class="gain-hero" id="gain-hero">绯羽</span>
+        <b class="gain-lv" id="gain-lv">Lv 1</b>
+        <span class="gain-xp"><b id="gain-xp">+0</b> 经验</span>
+      </div>
+      <div class="xpbar"><i id="xp-fill"></i></div>
+      <p class="gain-parts" id="gain-parts"></p>
+      <ul class="unlocks" id="res-unlocks"></ul>
+      <button class="dex-line" id="res-dex"><span id="res-dex-txt">图鉴</span><i class="chev chev-r"></i></button>
+    </div>
+    <div class="res-words">
+      <p class="res-words-title" id="res-words-title">错的词</p>
+      <ul class="word-list" id="res-list"></ul>
+    </div>
+   </div>
+    <div class="res-foot">
+      <button class="btn btn-primary" id="btn-again">再打一局</button>
+      <button class="btn btn-ghost" id="btn-home">回到首页</button>
+    </div>
+  </section>
+</div>
+
+<!-- 两个原创英雄的剪影（占位，之后换正式立绘） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="blade" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF4D6A"/><stop offset="1" stop-color="#FFD1D9"/>
+    </linearGradient>
+    <!-- 绯羽：持刀 -->
+    <g id="hero-shape">
+      <path class="h-scarf" d="M58 47 C47 52 34 60 18 62 C30 55 42 50 55 44 Z"/>
+      <path class="h-hair" d="M52 26 C37 24 26 37 20 54 C28 48 35 47 41 45 C35 56 33 64 26 76 C39 66 47 55 53 42 Z"/>
+      <path class="h-body" d="M55 46 L71 46 L77 60 L81 92 L90 129 L71 122 L64 131 L56 122 L38 129 L47 92 L50 60 Z"/>
+      <path class="h-body" d="M54 121 L51 160 L58 160 L62 126 Z M66 124 L72 160 L79 160 L72 121 Z"/>
+      <circle class="h-body" cx="63" cy="33" r="13"/>
+      <path class="h-hair" d="M49 31 C49 15 73 13 78 28 C80 34 77 39 75 41 L73 33 C69 37 62 37 58 34 L56 43 C51 40 49 36 49 31 Z"/>
+      <path class="h-body" d="M70 54 C80 58 86 65 93 69 L90 76 C82 72 76 69 69 66 Z"/>
+      <path class="h-blade" d="M88 78 L117 16 L119 17 L92 80 Z"/>
+      <rect class="h-hilt" x="84" y="74" width="10" height="4" rx="1" transform="rotate(-62 89 76)"/>
+      <path class="h-rim" d="M71 46 L77 60 L81 92 L90 129"/>
+      <circle class="h-eye" cx="70" cy="34" r="1.6"/>
+    </g>
+    <!-- 夜鸢：兜帽、长弓 -->
+    <g id="hero2-shape">
+      <path class="h-scarf" d="M55 46 C44 49 31 57 14 57 C27 51 40 46 53 41 Z"/>
+      <path class="h-hair" d="M50 29 C39 31 30 44 25 63 C33 57 39 55 45 53 C39 66 36 76 28 90 C43 80 51 66 56 48 Z"/>
+      <path class="h-body" d="M53 45 L67 45 L72 62 L74 90 L82 121 L66 116 L60 124 L54 116 L39 121 L47 90 L49 62 Z"/>
+      <path class="h-body" d="M51 117 L48 160 L55 160 L59 121 Z M63 119 L69 160 L76 160 L69 116 Z"/>
+      <circle class="h-body" cx="61" cy="32" r="12"/>
+      <path class="h-hair" d="M46 34 C45 17 63 10 73 20 C77 24 78 31 76 37 L72 30 C67 25 59 25 55 30 L53 43 C48 41 46 38 46 34 Z"/>
+      <path class="h-body" d="M62 49 C72 49 85 51 97 53 L96 59 C85 58 72 57 62 57 Z"/>
+      <path class="h-body" d="M58 51 C63 52 68 54 72 55 L70 60 C65 59 61 57 57 56 Z"/>
+      <path class="h-bow" d="M88 9 C102 25 102 85 88 101 L91 103 C107 86 107 24 91 7 Z"/>
+      <path class="h-string" d="M88.5 9 L71 57 L88.5 101"/>
+      <path class="h-arrow" d="M69 56 L111 56 L111 58 L69 58 Z"/>
+      <path class="h-blade" d="M110 52.5 L119 57 L110 61.5 Z"/>
+      <path class="h-rim" d="M67 45 L72 62 L74 90 L82 121"/>
+      <circle class="h-eye" cx="67" cy="32" r="1.6"/>
+    </g>
+  </defs>
+</svg>
+
+<script src="bank.js"></script>
+<script src="meta.js"></script>
+<script src="run.js"></script>
+</body>
+</html>
